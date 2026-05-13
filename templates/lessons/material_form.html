@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Материал урока | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="h4 mb-2">{% if object %}Редактирование материала{% else %}Добавление материала{% endif %}</h1>
+                    <p class="text-secondary mb-4">{{ lesson.title }}</p>
+                    {% crispy form %}
+                    <p class="text-secondary small mt-3 mb-0">
+                        Видео добавляется только как URL. Для файлов и изображений используйте загрузку файла.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

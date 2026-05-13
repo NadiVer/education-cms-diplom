@@ -1,0 +1,9 @@
+Django==6.0.5
+psycopg2-binary
+python-decouple
+djangorestframework
+drf-spectacular
+django-crispy-forms
+crispy-bootstrap5
+Pillow
+reportlab

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Тесты | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary soft-badge mb-2">Проверка знаний</span>
+            <h1 class="h3 mb-1">Тесты</h1>
+            <p class="text-secondary mb-0">Тестирование по курсам и урокам.</p>
+        </div>
+        {% if can_create_quiz %}
+            <a href="{% url 'tests:create' %}" class="btn btn-primary align-self-lg-start"><i class="bi bi-plus-lg me-1"></i>Создать тест</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for quiz in quizzes %}
+            <div class="col-md-6 col-xl-4">
+                <article class="lms-card lms-card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between gap-2 mb-2">
+                        <span class="badge text-bg-light border">{{ quiz.course.title }}</span>
+                        {% if not quiz.is_published %}
+                            <span class="badge text-bg-secondary">Черновик</span>
+                        {% endif %}
+                    </div>
+                    <h2 class="h5">{{ quiz.title }}</h2>
+                    <p class="text-secondary flex-grow-1">{{ quiz.description|default:"Описание не добавлено."|truncatewords:20 }}</p>
+                    <div class="small text-secondary mb-3">Проходной балл: {{ quiz.passing_score }}%</div>
+                    <a href="{{ quiz.get_absolute_url }}" class="btn btn-primary">Открыть</a>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="empty-state">Нет тестов</div></div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav class="mt-4" aria-label="Навигация по страницам">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперед</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление курса | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <h1 class="h4 mb-3">Удалить курс?</h1>
+                    <p class="text-secondary">Курс "{{ object.title }}" будет удален без возможности восстановления.</p>
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                        <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

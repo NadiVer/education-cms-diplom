@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Попытка теста | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="lms-card p-4 mb-4">
+                <div class="d-flex justify-content-between gap-3 flex-wrap">
+                    <div>
+                        <h1 class="h3 mb-2">Попытка теста</h1>
+                        <p class="mb-1"><strong>Студент:</strong> {{ attempt.student.get_full_name|default:attempt.student.username }}</p>
+                        <p class="mb-1"><strong>Тест:</strong> {{ attempt.quiz.title }}</p>
+                    </div>
+                    <div class="text-lg-end">
+                        <div class="display-6 fw-semibold">{{ attempt.score }}%</div>
+                        {% if attempt.passed %}
+                            <span class="badge text-bg-success">Пройден</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">Не пройден</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="vstack gap-3">
+                {% for answer in attempt.student_answers.all %}
+                    <div class="lms-card p-4">
+                        <h2 class="h6">{{ answer.question.text }}</h2>
+                        <p class="mb-2"><strong>Ответ студента:</strong> {{ answer.selected_option.text }}</p>
+                        <p class="mb-0">
+                            <strong>Правильный ответ:</strong>
+                            {% for option in answer.question.answer_options.all %}
+                                {% if option.is_correct %}{{ option.text }}{% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">Ответы не сохранены</div>
+                {% endfor %}
+            </div>
+        </div>
+        <aside class="col-lg-4">
+            <div class="lms-card p-4 position-sticky" style="top: 88px;">
+                <h2 class="h5">Действия</h2>
+                <div class="d-grid gap-2">
+                    <a href="{{ attempt.quiz.get_absolute_url }}" class="btn btn-outline-primary">К тесту</a>
+                    <a href="{{ attempt.quiz.course.get_absolute_url }}" class="btn btn-outline-secondary">К курсу</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

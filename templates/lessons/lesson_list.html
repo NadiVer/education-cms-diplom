@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Уроки | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Уроки курса</h1>
+            <p class="text-secondary mb-0">{{ course.title }}</p>
+        </div>
+        {% if can_manage_lessons %}
+            <a href="{% url 'lessons:create' course.slug %}" class="btn btn-primary align-self-lg-start">Создать урок</a>
+        {% endif %}
+    </div>
+
+    <div class="list-group shadow-sm">
+        {% for lesson in lessons %}
+            <a href="{{ lesson.get_absolute_url }}" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between gap-3">
+                    <div>
+                        <h2 class="h6 mb-1">{{ lesson.order }}. {{ lesson.title }}</h2>
+                        {% if lesson.video_url %}
+                            <span class="small text-secondary">Есть видео</span>
+                        {% endif %}
+                    </div>
+                    {% if not lesson.is_published %}
+                        <span class="badge text-bg-secondary align-self-start">Черновик</span>
+                    {% endif %}
+                </div>
+            </a>
+        {% empty %}
+            <div class="list-group-item text-secondary">Уроки пока не добавлены.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

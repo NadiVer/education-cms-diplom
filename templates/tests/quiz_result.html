@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Результат теста | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="lms-card p-4 text-center">
+                {% if attempt.passed %}
+                    <div class="stat-icon mx-auto mb-3 text-success"><i class="bi bi-check2-circle"></i></div>
+                    <span class="badge text-bg-success soft-badge mb-3">Тест пройден</span>
+                {% else %}
+                    <div class="stat-icon mx-auto mb-3 text-warning"><i class="bi bi-exclamation-triangle"></i></div>
+                    <span class="badge text-bg-warning soft-badge mb-3">Тест не пройден</span>
+                {% endif %}
+                <h1 class="h4 mb-3">Результат теста</h1>
+                <p class="mb-1"><strong>Тест:</strong> {{ attempt.quiz.title }}</p>
+                <p class="mb-1"><strong>Результат:</strong> {{ attempt.score }}%</p>
+                <p class="mb-4"><strong>Проходной балл:</strong> {{ attempt.quiz.passing_score }}%</p>
+                <div class="progress mb-4" style="height: 12px;">
+                    <div class="progress-bar {% if attempt.passed %}bg-success{% else %}bg-warning{% endif %}" style="width: {{ attempt.score }}%"></div>
+                </div>
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a href="{{ attempt.quiz.get_absolute_url }}" class="btn btn-primary">К тесту</a>
+                    <a href="{{ attempt.quiz.course.get_absolute_url }}" class="btn btn-outline-secondary">К курсу</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

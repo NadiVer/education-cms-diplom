@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Ответ на сообщение | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h1 class="h4 mb-3">Ответ на сообщение</h1>
+                    <p class="mb-1"><strong>Кому:</strong> {{ reply_recipient.get_full_name|default:reply_recipient.username }}</p>
+                    {% if reply_course %}
+                        <p class="mb-1"><strong>Курс:</strong> {{ reply_course.title }}</p>
+                    {% endif %}
+                    <p class="mb-0"><strong>Тема:</strong> {{ reply_subject }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <blockquote class="border-start ps-3 text-secondary">
+                        {{ original_message.body|linebreaks }}
+                    </blockquote>
+                    {% crispy form %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

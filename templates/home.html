@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Главная | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="hero-panel p-4 p-lg-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge text-bg-primary soft-badge mb-3">LMS для образовательного учреждения</span>
+                <h1 class="display-5 fw-bold mb-3">Education CMS</h1>
+                <p class="lead text-secondary mb-4">
+                    Комплексная система для управления курсами, уроками, тестированием, прогрессом студентов и коммуникацией между участниками обучения.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:index' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-speedometer2 me-2"></i>Мой кабинет
+                        </a>
+                    {% else %}
+                        <a href="{% url 'users:login' %}" class="btn btn-primary btn-lg">Войти</a>
+                        <a href="{% url 'users:register' %}" class="btn btn-outline-primary btn-lg">Регистрация</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="lms-card p-4">
+                    <div class="stat-icon mb-3"><i class="bi bi-kanban"></i></div>
+                    <h2 class="h5">Единая учебная среда</h2>
+                    <p class="text-secondary mb-0">Курсы, уроки, тесты, сертификаты, уведомления и сообщения собраны в одном понятном интерфейсе.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'courses:list' %}" class="lms-card lms-card-hover h-100 p-4 text-decoration-none text-reset d-block">
+                <div class="stat-icon mb-3"><i class="bi bi-journal-bookmark"></i></div>
+                <h2 class="h5">Курсы</h2>
+                <p class="text-secondary mb-0">Каталог учебных программ с категориями, преподавателями и материалами.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'courses:list' %}" class="lms-card lms-card-hover h-100 p-4 text-decoration-none text-reset d-block">
+                <div class="stat-icon mb-3"><i class="bi bi-play-btn"></i></div>
+                <h2 class="h5">Уроки</h2>
+                <p class="text-secondary mb-0">Контент, видео, файлы и дополнительные материалы для обучения.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'tests:list' %}" class="lms-card lms-card-hover h-100 p-4 text-decoration-none text-reset d-block">
+                <div class="stat-icon mb-3"><i class="bi bi-ui-checks-grid"></i></div>
+                <h2 class="h5">Тестирование</h2>
+                <p class="text-secondary mb-0">Проверка знаний с результатами, попытками и аналитикой.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'dashboard:index' %}" class="lms-card lms-card-hover h-100 p-4 text-decoration-none text-reset d-block">
+                <div class="stat-icon mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+                <h2 class="h5">Прогресс</h2>
+                <p class="text-secondary mb-0">Наглядное отслеживание прохождения уроков, тестов и курса.</p>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

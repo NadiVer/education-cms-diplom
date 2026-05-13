@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Уведомления | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary soft-badge mb-2">Центр событий</span>
+            <h1 class="h3 mb-1">Уведомления</h1>
+            <p class="text-secondary mb-0">События по курсам, урокам и тестам.</p>
+        </div>
+        <form method="post" action="{% url 'notifications:read_all' %}" class="align-self-lg-start">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary">Отметить все как прочитанные</button>
+        </form>
+    </div>
+
+    <div class="lms-card overflow-hidden">
+        <div class="list-group list-group-flush">
+            {% for notification in notifications %}
+                <a href="{% url 'notifications:detail' notification.pk %}" class="list-group-item list-group-item-action inbox-item p-3 {% if not notification.is_read %}unread{% endif %}">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <h2 class="h6 mb-1">{{ notification.title }}</h2>
+                            <p class="mb-1 text-secondary">{{ notification.message|truncatewords:24 }}</p>
+                            <span class="small text-secondary">{{ notification.get_notification_type_display }}</span>
+                        </div>
+                        <div class="text-end small text-secondary">
+                            {{ notification.created_at|date:"d.m.Y H:i" }}
+                            {% if not notification.is_read %}
+                                <div><span class="badge text-bg-danger">Новое</span></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state m-3">Нет уведомлений</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if is_paginated %}
+        <nav class="mt-4" aria-label="Навигация по страницам">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперед</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

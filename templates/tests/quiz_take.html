@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="hero-panel p-4 mb-4">
+                <span class="badge text-bg-primary mb-2">{{ quiz.course.title }}</span>
+                <h1 class="h3 mb-2">{{ quiz.title }}</h1>
+                <p class="text-secondary mb-0">Выберите один вариант ответа для каждого вопроса.</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for question in quiz.questions.all %}
+                    <div class="lms-card p-4 mb-3">
+                        <h2 class="h6 mb-3">{{ question.order }}. {{ question.text }}</h2>
+                        <div class="vstack gap-2">
+                            {% for option in question.answer_options.all %}
+                                <label class="answer-card p-3 d-flex gap-3 align-items-start" for="option_{{ option.id }}">
+                                    <input class="form-check-input mt-1" type="radio" name="question_{{ question.id }}" id="option_{{ option.id }}" value="{{ option.id }}">
+                                    <span>{{ option.text }}</span>
+                                </label>
+                            {% empty %}
+                                <div class="text-secondary">Варианты ответа не добавлены.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">В тесте пока нет вопросов</div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-check2-circle me-1"></i>Завершить тест</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

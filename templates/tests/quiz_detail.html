@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="hero-panel p-4 mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge text-bg-primary">{{ quiz.course.title }}</span>
+                    {% if quiz.lesson %}
+                        <span class="badge text-bg-info">{{ quiz.lesson.title }}</span>
+                    {% endif %}
+                    {% if quiz.is_published %}
+                        <span class="badge text-bg-success">Опубликован</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Черновик</span>
+                    {% endif %}
+                </div>
+                <h1 class="h2 mb-3">{{ quiz.title }}</h1>
+                <p class="lead text-secondary mb-0">{{ quiz.description|default:"Описание не добавлено." }}</p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">Вопросы</h2>
+                {% if can_manage_quiz %}
+                    <a href="{% url 'tests:question_create' quiz.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Добавить вопрос</a>
+                {% endif %}
+            </div>
+
+            <div class="vstack gap-3">
+                {% for question in quiz.questions.all %}
+                    <div class="lms-card p-4">
+                        <div class="d-flex justify-content-between gap-3 mb-3">
+                            <h3 class="h6 mb-0">{{ question.order }}. {{ question.text }}</h3>
+                            {% if can_manage_quiz %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'tests:question_update' question.pk %}" class="btn btn-outline-primary btn-sm">Редактировать</a>
+                                    <a href="{% url 'tests:question_delete' question.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="vstack gap-2 mb-3">
+                            {% for option in question.answer_options.all %}
+                                <div class="answer-card p-3">
+                                    <div class="d-flex justify-content-between gap-3">
+                                        <div>
+                                            {{ option.text }}
+                                            {% if can_manage_quiz and option.is_correct %}
+                                                <span class="badge text-bg-success ms-2">Правильный</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if can_manage_quiz %}
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <a href="{% url 'tests:answer_update' option.pk %}" class="btn btn-outline-primary btn-sm">Изменить</a>
+                                                <a href="{% url 'tests:answer_delete' option.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="text-secondary">Варианты ответа пока не добавлены.</div>
+                            {% endfor %}
+                        </div>
+
+                        {% if can_manage_quiz %}
+                            <a href="{% url 'tests:answer_create' question.pk %}" class="btn btn-outline-primary btn-sm">Добавить вариант ответа</a>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="empty-state">Вопросы пока не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+        <aside class="col-lg-4">
+            <div class="lms-card p-4 position-sticky" style="top: 88px;">
+                <h2 class="h5 mb-3">Информация</h2>
+                <p class="mb-2"><strong>Проходной балл:</strong> {{ quiz.passing_score }}%</p>
+                <p class="mb-2"><strong>Вопросов:</strong> {{ quiz.questions.count }}</p>
+
+                {% if latest_attempt %}
+                    <div class="alert {% if latest_attempt.passed %}alert-success{% else %}alert-warning{% endif %} mt-3">
+                        <div class="fw-semibold mb-1">Тест уже пройден</div>
+                        <div>Результат: {{ latest_attempt.score }}%</div>
+                        <div>
+                            Статус:
+                            {% if latest_attempt.passed %}
+                                <span class="badge text-bg-success">Пройден</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">Не пройден</span>
+                            {% endif %}
+                        </div>
+                        <div>Завершен: {{ latest_attempt.completed_at|date:"d.m.Y H:i"|default:"не завершен" }}</div>
+                    </div>
+                    <a href="{% url 'tests:attempt_detail' latest_attempt.pk %}" class="btn btn-primary w-100 mb-2">Посмотреть результат</a>
+                {% elif can_take_quiz %}
+                    <a href="{% url 'tests:take' quiz.pk %}" class="btn btn-success w-100 mb-2"><i class="bi bi-play-circle me-1"></i>Пройти тест</a>
+                {% endif %}
+
+                {% if can_manage_quiz %}
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="{% url 'tests:attempts' quiz.pk %}" class="btn btn-outline-success">Результаты студентов</a>
+                        <a href="{% url 'tests:update' quiz.pk %}" class="btn btn-outline-primary">Редактировать тест</a>
+                        <a href="{% url 'tests:delete' quiz.pk %}" class="btn btn-outline-danger">Удалить тест</a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление отзыва | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="lms-card p-4 border border-danger">
+                <h1 class="h4 mb-3">Удалить отзыв?</h1>
+                <p class="text-secondary">Отзыв о курсе "{{ object.course.title }}" будет удален без возможности восстановления.</p>
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                    <a href="{{ object.course.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

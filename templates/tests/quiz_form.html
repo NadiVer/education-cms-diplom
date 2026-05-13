@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Тест | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="h4 mb-4">{% if object %}Редактирование теста{% else %}Создание теста{% endif %}</h1>
+                    {% crispy form %}
+                    <p class="text-secondary small mt-3 mb-0">
+                        Вопросы и варианты ответов добавляются в Django admin.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

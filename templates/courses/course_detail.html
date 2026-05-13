@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="hero-panel overflow-hidden mb-4">
+                {% if course.cover_image %}
+                    <img src="{{ course.cover_image.url }}" class="w-100 object-fit-cover" alt="{{ course.title }}" style="height: 280px;">
+                {% endif %}
+                <div class="p-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge text-bg-primary">{{ course.category.name }}</span>
+                        {% if course.is_published %}
+                            <span class="badge text-bg-success">Опубликован</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Черновик</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="h2 mb-3">{{ course.title }}</h1>
+                    <p class="lead text-secondary mb-0">{{ course.description }}</p>
+                </div>
+            </div>
+
+            {% if user.is_authenticated and user.role == "STUDENT" and is_enrolled %}
+                <div class="lms-card p-4 mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Прогресс обучения</strong>
+                        <span>{{ completed_lessons_count }} из {{ lessons_count }} уроков</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar" style="width: {{ progress_percent }}%">{{ progress_percent }}%</div>
+                    </div>
+                    {% if certificate_available %}
+                        <a href="{% url 'courses:certificate' course.slug %}" class="btn btn-success"><i class="bi bi-award me-1"></i>Скачать сертификат</a>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            Сертификат будет доступен после прохождения всех уроков и тестов
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+                <h2 class="h4 mb-0">Уроки курса</h2>
+                {% if can_manage_course %}
+                    <a href="{% url 'lessons:create' course.slug %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Создать урок</a>
+                {% endif %}
+            </div>
+
+            {% if can_manage_course or is_enrolled %}
+                <div class="list-group timeline-list lms-card overflow-hidden">
+                    {% for lesson in lessons %}
+                        <a href="{{ lesson.get_absolute_url }}" class="list-group-item list-group-item-action p-3">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <h3 class="h6 mb-1">{{ lesson.order }}. {{ lesson.title }}</h3>
+                                    <div class="small text-secondary">
+                                        {% if lesson.video_url %}<i class="bi bi-play-circle me-1"></i>Есть видео{% else %}<i class="bi bi-file-text me-1"></i>Материал урока{% endif %}
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    {% if lesson.is_published %}
+                                        <span class="badge text-bg-success">Опубликован</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Черновик</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="empty-state m-3">Уроки пока не добавлены</div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">Запишитесь на курс, чтобы открыть список уроков</div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+                <h2 class="h4 mb-0">Тесты курса</h2>
+                {% if can_manage_course %}
+                    <a href="{% url 'tests:create' %}" class="btn btn-outline-primary btn-sm">Создать тест</a>
+                {% endif %}
+            </div>
+            {% if can_manage_course or is_enrolled %}
+                <div class="list-group lms-card overflow-hidden">
+                    {% for quiz in quizzes %}
+                        <a href="{{ quiz.get_absolute_url }}" class="list-group-item list-group-item-action p-3">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <h3 class="h6 mb-1">{{ quiz.title }}</h3>
+                                    <span class="small text-secondary">Проходной балл: {{ quiz.passing_score }}%</span>
+                                </div>
+                                {% if quiz.is_published %}
+                                    <span class="badge text-bg-success align-self-start">Опубликован</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary align-self-start">Черновик</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="empty-state m-3">Нет тестов</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+                <div>
+                    <h2 class="h4 mb-1">Отзывы студентов</h2>
+                    <div class="text-secondary">
+                        {% for value in rating_scale %}
+                            {% if value <= average_rating_rounded %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                            {% else %}
+                                <i class="bi bi-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="ms-2">{{ average_rating }} / 5 · {{ reviews_count }} отзывов</span>
+                    </div>
+                </div>
+                {% if can_leave_review %}
+                    <a href="{% url 'courses:review_create' course.slug %}" class="btn btn-primary btn-sm">Оставить отзыв</a>
+                {% endif %}
+            </div>
+            <div class="row g-3">
+                {% for review in reviews %}
+                    <div class="col-md-6">
+                        <div class="lms-card p-3 h-100">
+                            <div class="d-flex justify-content-between gap-3 mb-2">
+                                <div>
+                                    <strong>{{ review.student.get_full_name|default:review.student.username }}</strong>
+                                    <div class="small text-secondary">{{ review.created_at|date:"d.m.Y" }}</div>
+                                </div>
+                                <div class="text-nowrap">
+                                    {% for value in rating_scale %}
+                                        {% if value <= review.rating %}
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        {% else %}
+                                            <i class="bi bi-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-secondary mb-3">{{ review.comment }}</p>
+                            {% if user.is_authenticated and review.student_id == user.id %}
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'courses:review_update' review.pk %}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                                    <a href="{% url 'courses:review_delete' review.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                                </div>
+                            {% elif user.is_authenticated and user.role == "ADMIN" %}
+                                <a href="{% url 'courses:review_delete' review.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12"><div class="empty-state">Отзывов пока нет</div></div>
+                {% endfor %}
+            </div>
+        </div>
+        <aside class="col-lg-4">
+            <div class="lms-card p-4 position-sticky" style="top: 88px;">
+                <h2 class="h5 mb-3">Информация</h2>
+                <p class="mb-2"><i class="bi bi-person me-2 text-primary"></i><strong>Преподаватель:</strong> {{ course.teacher.get_full_name|default:course.teacher.username }}</p>
+                <p class="mb-2"><i class="bi bi-collection-play me-2 text-primary"></i><strong>Уроков:</strong> {{ lessons_count }}</p>
+                <p class="mb-4"><i class="bi bi-calendar3 me-2 text-primary"></i><strong>Создан:</strong> {{ course.created_at|date:"d.m.Y" }}</p>
+
+                {% if user.is_authenticated and user.role == "STUDENT" %}
+                    {% if is_enrolled %}
+                        <div class="alert alert-success">Вы записаны на курс.</div>
+                    {% else %}
+                        <form method="post" action="{% url 'courses:enroll' course.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100">Записаться</button>
+                        </form>
+                    {% endif %}
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'users:login' %}" class="btn btn-primary w-100">Войти для записи</a>
+                {% endif %}
+
+                {% if can_manage_course %}
+                    <hr>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'courses:update' course.slug %}" class="btn btn-outline-primary">Редактировать</a>
+                        <a href="{% url 'courses:delete' course.slug %}" class="btn btn-outline-danger">Удалить</a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

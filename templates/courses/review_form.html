@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Отзыв о курсе | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="lms-card p-4">
+                <div class="mb-4">
+                    <span class="badge text-bg-primary soft-badge mb-2">{{ course.title }}</span>
+                    <h1 class="h4 mb-1">{% if object %}Редактирование отзыва{% else %}Новый отзыв{% endif %}</h1>
+                    <p class="text-secondary mb-0">Оцените курс и оставьте комментарий для других студентов.</p>
+                </div>
+                {% crispy form %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

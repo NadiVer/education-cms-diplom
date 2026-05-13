@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление материала | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <h1 class="h4 mb-3">Удалить материал?</h1>
+                    <p class="text-secondary">Материал "{{ object.title }}" будет удален.</p>
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                        <a href="{{ object.lesson.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

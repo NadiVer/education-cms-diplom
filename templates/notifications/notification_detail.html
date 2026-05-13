@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notification.title }} | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between gap-3 mb-3">
+                        <div>
+                            <span class="badge text-bg-primary">{{ notification.get_notification_type_display }}</span>
+                            {% if not notification.is_read %}
+                                <span class="badge text-bg-danger">Новое</span>
+                            {% endif %}
+                        </div>
+                        <span class="text-secondary small">{{ notification.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <h1 class="h4 mb-3">{{ notification.title }}</h1>
+                    <p class="mb-4">{{ notification.message }}</p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'notifications:list' %}" class="btn btn-outline-secondary">К списку</a>
+                        {% if not notification.is_read %}
+                            <form method="post" action="{% url 'notifications:read' notification.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">Отметить как прочитанное</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

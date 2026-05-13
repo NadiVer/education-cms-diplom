@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Входящие сообщения | Education CMS{% endblock %}
+
+{% block content %}
+<section class="container page-shell">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary soft-badge mb-2">Почта</span>
+            <h1 class="h3 mb-1">Входящие сообщения</h1>
+            <p class="text-secondary mb-0">Сообщения от студентов, преподавателей и администраторов.</p>
+        </div>
+        <div class="d-flex gap-2 align-self-lg-start">
+            <a href="{% url 'messages:sent' %}" class="btn btn-outline-primary">Отправленные</a>
+            <a href="{% url 'messages:create' %}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Написать</a>
+        </div>
+    </div>
+
+    <div class="lms-card overflow-hidden">
+        <div class="list-group list-group-flush">
+            {% for message in messages_list %}
+                <a href="{% url 'messages:detail' message.pk %}" class="list-group-item list-group-item-action inbox-item p-3 {% if not message.is_read %}unread{% endif %}">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div>
+                            <h2 class="h6 mb-1">{{ message.subject }}</h2>
+                            <p class="mb-1 text-secondary">{{ message.body|truncatewords:24 }}</p>
+                            <span class="small text-secondary">От: {{ message.sender.get_full_name|default:message.sender.username }}</span>
+                        </div>
+                        <div class="text-end small text-secondary">
+                            {{ message.created_at|date:"d.m.Y H:i" }}
+                            {% if not message.is_read %}
+                                <div><span class="badge text-bg-danger">Новое</span></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state m-3">Нет сообщений</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
